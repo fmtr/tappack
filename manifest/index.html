@@ -422,6 +422,8 @@
       
         
       
+        
+      
     
     
     
@@ -505,6 +507,34 @@
     
   
     1.0.1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelog/1.0.2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1.0.2
   
 
     
@@ -641,6 +671,8 @@
 </table>
 <p><code>metadata.version</code> is the package version recorded in generated startup metadata unless overridden with <code>--version</code>. The Corio metadata fields <code>org_github</code>, <code>org_friendly</code>, <code>description</code>, <code>docs</code>, and <code>link_id</code> are optional; <code>link_id</code> selects a short URL to update after a Corio release. API credentials remain environment variables.</p>
 <p><code>tappack</code> generates <code>autoexec.be</code> from the package's Berry file paths and metadata. Set <code>autoexec.import: true</code> to import the package during startup; the default is <code>false</code>. <code>autoexec</code>'s <code>.channels</code> field is a list of entries, each with a <code>channel</code> ID and the autoexec fields to use for that channel, as shown in the <a href="../quick-start/">sample manifest</a>. The version is available to Berry code in the package's <code>TAPP_METADATA</code> entry. Source files are included unchanged.</p>
+<p>The generated script registers the archive root and Berry module subdirectories only if they are not already on <code>sys.path()</code>. For package-specific startup, ship <code>&lt;name&gt;_autoexec.be</code> (or <code>.bec</code>) with an <code>autoexec(metadata)</code> function rather than editing <code>autoexec.be</code>. TAPPack emits the call when the hook is packaged, independently of <code>autoexec.import</code>; errors in that hook are not suppressed.</p>
+<p>Standalone builds collect all local files below the package directory. Python callers can pass <code>Package(path, include_files=[...])</code> to select exact package-relative filenames instead. <code>None</code> (the default) keeps all local files; <code>[]</code> keeps none. Neither selection suppresses the generated <code>autoexec.be</code> or filters declared dependencies.</p>
 <h2 id="dependencies">Dependencies</h2>
 <p>Each item under <code>dependencies</code> has a required <code>name</code> and a nested <code>source</code>. The name selects the output subdirectory. Put <code>.type</code> first inside each direct source. Supported source types are:</p>
 <table>
