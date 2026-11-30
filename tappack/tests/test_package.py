@@ -2,8 +2,40 @@ import io
 import sys
 import zipfile
 
+import pytest
+from corio import Path
+
 from tappack.constants import FileName
 from tappack.entrypoint import main
+from tappack.package import Package
+
+
+@pytest.mark.parametrize('hook_path', [None, 'lib/thistle_autoexec.be', 'thistle_autoexec.bec'])
+def test_autoexec_imports_only_packaged_startup_hook(tmp_path, hook_path):
+    package = Package(tmp_path, name='thistle')
+    files = {Path(hook_path): b''} if hook_path else {}
+    script = package.generate_autoexec(files)
+    assert ('import thistle_autoexec' in script) == bool(hook_path)
+    assert "except 'import_error'" not in script
+
+
+@pytest.mark.parametrize(
+    ("selection", "expected"),
+    [
+        (None, {"lib/pulse.be", "scratch.json"}),
+        ([Path("lib/pulse.be")], {"lib/pulse.be"}),
+        ([], set()),
+    ],
+)
+def test_archive_local_file_selection(tmp_path, selection, expected):
+    (tmp_path / "lib").mkdir()
+    (tmp_path / "lib/pulse.be").write_bytes(b"return 17")
+    (tmp_path / "scratch.json").write_bytes(b"{}")
+    package = Package(tmp_path, include_files=selection)
+
+    with zipfile.ZipFile(package.build_archive()) as archive:
+        assert set(archive.namelist()) == expected | {FileName.AUTOEXEC}
+        assert archive.read(FileName.AUTOEXEC) == package.autoexec_path.read_bytes()
 
 
 def test_cli_downloads_url_dependency_from_zip(tmp_path, monkeypatch):

@@ -17,6 +17,10 @@ The manifest describes the package name, version metadata, startup behavior, and
 
 `tappack` generates `autoexec.be` from the package's Berry file paths and metadata. Set `autoexec.import: true` to import the package during startup; the default is `false`. `autoexec`'s `.channels` field is a list of entries, each with a `channel` ID and the autoexec fields to use for that channel, as shown in the [sample manifest](quick-start.md). The version is available to Berry code in the package's `TAPP_METADATA` entry. Source files are included unchanged.
 
+The generated script registers the archive root and Berry module subdirectories only if they are not already on `sys.path()`. For package-specific startup, ship `<name>_autoexec.be` (or `.bec`) with an `autoexec(metadata)` function rather than editing `autoexec.be`. TAPPack emits the call when the hook is packaged, independently of `autoexec.import`; errors in that hook are not suppressed.
+
+Standalone builds collect all local files below the package directory. Python callers can pass `Package(path, include_files=[...])` to select exact package-relative filenames instead. `None` (the default) keeps all local files; `[]` keeps none. Neither selection suppresses the generated `autoexec.be` or filters declared dependencies.
+
 ## Dependencies
 
 Each item under `dependencies` has a required `name` and a nested `source`. The name selects the output subdirectory. Put `.type` first inside each direct source. Supported source types are:

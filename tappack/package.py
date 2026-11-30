@@ -16,8 +16,11 @@ class Package:
         name: str | None = None,
         channel_id: str | None = None,
         version: str | None = None,
+        *,
+        include_files: list[Path | str] | None = None,
     ):
         self.path = Path(path).resolve()
+        self.include_files = None if include_files is None else {Path(name) for name in include_files}
         self.channel_id = channel_id
         self.version = version
         self.manifest = Manifest.in_directory(self.path)
@@ -35,6 +38,8 @@ class Package:
             if not path.is_file():
                 continue
             relative_path = path.relative_to(self.path)
+            if self.include_files is not None and relative_path not in self.include_files:
+                continue
             file_data[prefix / relative_path] = path.read_bytes()
 
         for dependency_config in self.manifest.dependencies:
@@ -62,8 +67,14 @@ class Package:
         autoexec = self.manifest.autoexec.for_channel(self.channel_id)
         version = self.version if self.version is not None else self.manifest.metadata.version
         version_value = repr(version) if version is not None else "nil"
+        hook = f"{self.name}_autoexec"
+        hook_names = {f"{hook}.be", f"{hook}.bec"}
+        startup_hook = ""
+        if any(path.name in hook_names for path in file_data):
+            startup_hook = "\n".join(("", f"import {hook}", f"{hook}.autoexec(metadata)"))
         replacements = {
-            "paths": repr(path_names),
+            "startup_hook": startup_hook,
+            "paths": repr(["", *path_names]),
             "module_name": self.name,
             "import": str(autoexec.import_enabled).lower(),
             "channel_id": repr(self.channel_id) if self.channel_id else "nil",
