@@ -1,1 +1,1 @@
-docs/changelog/1.0.1.md
+docs/changelog/1.0.2.md
