@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tappack"
-version = "1.0.2"
+version = "1.0.3"
 description = "A packager for Tasmota Berry Application (TAPP) apps"
 readme = "README.md"
 requires-python = ">=3.12,<3.15"
@@ -28,7 +28,7 @@ email = "innovative.fowler@mask.pro.fmtr.dev"
 test = ["corio[test]>=2.21.3,<3"]
 
 [tool.corio.metadata]
-version = "1.0.2"
+version = "1.0.3"
 base = "python"
 description = "A packager for Tasmota Berry Application (TAPP) apps"
 keywords = ["development", "berry", "script", "tasmota", "tapp"]
@@ -64,14 +64,14 @@ env_list = ["prod"]
 [tool.tox.env.dev]
 description = "Run tappack tests."
 deps = ["-e ../corio[http,sets,test]"]
-commands = [["python", "-m", "pytest", "-q", "{posargs:tappack/tests}"]]
+commands = [["python", "-m", "pytest", "-q", {replace = "posargs", default = ["tappack/tests"], extend = true}]]
 install_command = ["uv", "pip", "install", "--refresh-package", "corio", "{opts}", "{packages}"]
 skip_install = true
 
 [tool.tox.env.prod]
 description = "Run tappack tests."
 deps = ["corio[test]>=2.21.3,<3"]
-commands = [["python", "-m", "pytest", "-q", "{posargs:tappack/tests}"]]
+commands = [["python", "-m", "pytest", "-q", {replace = "posargs", default = ["tappack/tests"], extend = true}]]
 install_command = ["uv", "pip", "install", "--refresh-package", "corio", "{opts}", "{packages}"]
 
 [tool.uv.config-settings-package.corio]
