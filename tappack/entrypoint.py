@@ -13,6 +13,12 @@ class Settings(
     cli_kebab_case=True,
     env_prefix_target="all",
 ):
+    """
+
+    Command-line settings for building a TAPP package.
+
+    """
+
     paths: ClassVar = paths
 
     module_path: Path = Field(default_factory=Path.cwd)
@@ -23,11 +29,21 @@ class Settings(
     @field_validator("module_path")
     @classmethod
     def require_module_directory(cls, path: Path) -> Path:
+        """
+
+        Reject a module path that does not exist as a directory.
+
+        """
         if not path.is_dir():
             raise ValueError(f'Module path "{path}" is not a directory.')
         return path.resolve()
 
     async def run(self) -> Path:
+        """
+
+        Build the package and write it to the output path.
+
+        """
         package = Package(
             self.module_path,
             channel_id=self.channel_id,
@@ -38,5 +54,10 @@ class Settings(
 
 
 def main() -> None:
+    """
+
+    Parse settings and run the TAPP build.
+
+    """
     settings = Settings()
     settings.launch()

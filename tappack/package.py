@@ -10,6 +10,12 @@ from tappack.paths import paths
 
 
 class Package:
+    """
+
+    Build a Tasmota TAPP archive from a module directory and its manifest.
+
+    """
+
     def __init__(
         self,
         path: Path,
@@ -18,7 +24,12 @@ class Package:
         version: str | None = None,
         *,
         include_files: list[Path | str] | None = None,
-    ):
+    ) -> None:
+        """
+
+        Load the manifest for the module at `path` and apply overrides.
+
+        """
         self.path = Path(path).resolve()
         self.include_files = None if include_files is None else {Path(name) for name in include_files}
         self.channel_id = channel_id
@@ -28,9 +39,19 @@ class Package:
 
     @property
     def autoexec_path(self) -> Path:
+        """
+
+        Location of the generated autoexec file inside the module.
+
+        """
         return self.path / FileName.AUTOEXEC
 
     def iter_files(self, prefix: Path = Path(".")) -> dict[Path, bytes]:
+        """
+
+        Collect module files and dependency contents keyed by archive path.
+
+        """
         logger.info(f'Collecting package files from "{self.path}".')
         file_data = {}
 
@@ -54,6 +75,11 @@ class Package:
         return file_data
 
     def generate_autoexec(self, file_data: dict[Path, bytes]) -> str:
+        """
+
+        Render the autoexec template for the collected module paths.
+
+        """
         module_paths = sorted(
             {
                 path.parent
@@ -88,6 +114,11 @@ class Package:
         return template
 
     def build_archive(self) -> io.BytesIO:
+        """
+
+        Zip the module files, dependency contents, and generated autoexec.
+
+        """
         file_data = self.iter_files()
         autoexec_content = self.generate_autoexec(file_data).encode("utf-8")
         self.autoexec_path.write_bytes(autoexec_content)
@@ -104,6 +135,11 @@ class Package:
         return buffer
 
     def write(self, output: Path | None = None) -> Path:
+        """
+
+        Write the built archive and return its path.
+
+        """
         output_path = Path(output or (Path.cwd() / f"{self.name}.tapp")).resolve()
         archive = self.build_archive().getvalue()
         output_path.write_bytes(archive)
