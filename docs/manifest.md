@@ -1,3 +1,7 @@
+---
+weight: -8
+---
+
 # Manifest reference
 
 A project can contain a `manifest.yml` at its root. `tappack` searches upward from `--module-path` for this file. If no manifest is found, it packages the directory using its name and has no declared dependencies.

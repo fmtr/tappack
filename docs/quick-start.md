@@ -1,3 +1,7 @@
+---
+weight: -9
+---
+
 # Quick start
 
 Install `tappack` from PyPI:

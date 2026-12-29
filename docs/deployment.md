@@ -1,3 +1,7 @@
+---
+weight: -7
+---
+
 # Serving and remote access
 
 `tappack` creates `.tapp` files; it no longer starts a web server or opens a tunnel. The former server feature was convenient during development, but it coupled an artifact builder to a long-running web process and a public-network tunnel. That added dependencies and operational behavior that packaging itself does not need, while making it easier to expose project files unintentionally.
